@@ -1,4 +1,4 @@
-name: Build Myavka All Platforms
+name: Build Myavka Android
 on: [workflow_dispatch, push]
 jobs:
   build-android:
@@ -7,11 +7,11 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
       - uses: actions/setup-java@v4
         with:
           distribution: 'temurin'
-          java-version: '17'
+          java-version: '21'
       - name: Build Native Android APK
         run: |
           mkdir -p www && echo "<h1>Loading Myavka...</h1>" > www/index.html
@@ -36,27 +36,3 @@ jobs:
         with:
           name: Myavka-Android-APK
           path: android/app/build/outputs/apk/debug/app-debug.apk
-
-  build-desktop:
-    strategy:
-      matrix:
-        os: [windows-latest, macos-latest]
-    runs-on: ${{ matrix.os }}
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 20
-      - name: Install Rust
-        uses: dtolnay/rust-toolchain@stable
-      - name: Install Pake CLI
-        run: npm install -g pake-cli
-      - name: Build Desktop App
-        run: pake "https://romnast.duckdns.org:8443/" --name Myavka --icon icon.png --width 1280 --height 800
-      - uses: actions/upload-artifact@v4
-        with:
-          name: Myavka-${{ matrix.os }}
-          path: |
-            *.exe
-            *.msi
-            *.dmg
